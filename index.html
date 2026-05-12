@@ -19,13 +19,13 @@
             background: var(--dark-bg); 
             color: #e2e8f0; 
             font-family: 'Rajdhani', sans-serif; 
-            overflow: hidden;
-            height: 100vh;
+            overflow-x: hidden;
+            overflow-y: auto;
+            min-height: 100vh;
         }
 
         .font-orbitron { font-family: 'Orbitron', sans-serif; }
 
-        /* Background & Aesthetics */
         .grid-bg {
             background-image: linear-gradient(to right, rgba(0, 245, 255, 0.03) 1px, transparent 1px),
                               linear-gradient(to bottom, rgba(0, 245, 255, 0.03) 1px, transparent 1px);
@@ -34,14 +34,13 @@
         }
 
         .glass { 
-            background: rgba(10, 15, 30, 0.7); 
+            background: rgba(10, 15, 30, 0.85); 
             backdrop-filter: blur(20px); 
             border: 1px solid rgba(255, 255, 255, 0.05); 
         }
 
         .neon-glow { text-shadow: 0 0 15px var(--neon-blue); }
 
-        /* Custom EQ Sliders */
         input[type=range].eq-slider {
             writing-mode: bt-lr; appearance: slider-vertical;
             width: 10px; height: 100px;
@@ -49,13 +48,12 @@
             accent-color: var(--neon-blue);
         }
 
-        /* Full Spectrum Visualizer Background */
         #visualizer {
-            position: absolute;
+            position: fixed;
             bottom: 0; left: 0;
             width: 100%; height: 100%;
             z-index: 0;
-            opacity: 0.6;
+            opacity: 0.5;
             pointer-events: none;
         }
 
@@ -68,20 +66,29 @@
         .no-scrollbar::-webkit-scrollbar { display: none; }
 
         @media (max-width: 768px) {
-            .mobile-hide { display: none; }
-            .mobile-full { width: 100% !important; }
+            .mobile-hide { display: none !important; }
+            #dspPanel:not(.mobile-hide) {
+                position: fixed;
+                top: 0; left: 0; right: 0; bottom: 100px;
+                width: 100%;
+                z-index: 50;
+                background: rgba(5, 8, 22, 0.98);
+                padding: 2rem;
+                overflow-y: auto;
+            }
+            .main-content-section { padding-bottom: 120px; }
         }
     </style>
 </head>
 <body class="antialiased">
 
     <div class="grid-bg"></div>
+    <canvas id="visualizer"></canvas>
 
-    <!-- MAIN APP WRAPPER -->
-    <div class="relative z-10 flex flex-col h-screen overflow-hidden">
+    <div class="relative z-10 flex flex-col min-h-screen">
         
         <!-- TOP NAV -->
-        <header class="glass border-b border-white/10 p-4 flex justify-between items-center no-print">
+        <header class="glass sticky top-0 border-b border-white/10 p-4 flex justify-between items-center z-50">
             <div class="flex items-center gap-3">
                 <div class="w-8 h-8 bg-cyan-500 rounded flex items-center justify-center shadow-[0_0_15px_cyan]">
                     <i class="fas fa-microchip text-black text-sm"></i>
@@ -91,19 +98,17 @@
                     <p class="text-[8px] uppercase tracking-[0.4em] text-slate-500">v5.0 Master Edition</p>
                 </div>
             </div>
-            <div class="flex gap-4 items-center">
-                <div id="status-node" class="flex items-center gap-2 glass px-3 py-1 rounded-full border border-white/10">
-                    <span class="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse"></span>
-                    <span class="text-[9px] font-orbitron uppercase text-slate-400">Node Online</span>
-                </div>
+            <div id="status-node" class="flex items-center gap-2 glass px-3 py-1 rounded-full border border-white/10">
+                <span class="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse"></span>
+                <span class="text-[9px] font-orbitron uppercase text-slate-400">Node Online</span>
             </div>
         </header>
 
         <!-- MAIN CONTENT AREA -->
         <div class="flex-1 flex flex-col md:flex-row overflow-hidden relative">
             
-            <!-- LEFT: PLAYLIST & TABS -->
-            <aside class="w-full md:w-80 glass md:border-r border-white/5 flex flex-col z-20">
+            <!-- LEFT: PLAYLIST -->
+            <aside class="w-full md:w-80 glass md:border-r border-white/5 flex flex-col z-20 md:h-[calc(100vh-160px)]">
                 <div class="p-5 space-y-4">
                     <div class="relative">
                         <i class="fas fa-search absolute left-3 top-2.5 text-cyan-500/40 text-xs"></i>
@@ -115,22 +120,18 @@
                         <button onclick="switchTab('fav')" id="tab-fav" class="text-slate-500 hover:text-cyan-300 pb-2">Favorites</button>
                     </div>
                 </div>
-                <div id="playlistContainer" class="flex-1 overflow-y-auto px-3 pb-24 space-y-1 no-scrollbar">
+                <div id="playlistContainer" class="flex-1 overflow-y-auto px-3 max-h-[250px] md:max-h-full pb-10 no-scrollbar">
                     <!-- Music list via JS -->
                 </div>
             </aside>
 
-            <!-- CENTER: DISPLAY & FULL VISUALIZER -->
-            <section class="flex-1 relative flex flex-col items-center justify-center p-6 text-center">
-                <!-- Spectrum BG -->
-                <canvas id="visualizer"></canvas>
-
+            <!-- CENTER: DISPLAY -->
+            <section class="flex-1 main-content-section relative flex flex-col items-center justify-center p-6 text-center">
                 <div class="relative z-10 w-full max-w-2xl">
-                    <!-- Artwork -->
                     <div class="relative inline-block mb-6">
                         <div id="glowCircle" class="absolute -inset-10 bg-cyan-500 rounded-full blur-[80px] opacity-10 transition-all duration-1000"></div>
                         <img id="diskCover" src="https://raw.githubusercontent.com/a7x-Fanbase-blitar/a7x-countdown-live-JIS/main/a7xblitar.png" 
-                             class="relative w-40 h-40 md:w-64 md:h-64 rounded-2xl object-cover border border-white/10 shadow-2xl animate-pulse">
+                             class="relative w-40 h-40 md:w-64 md:h-64 rounded-2xl object-cover border border-white/10 shadow-2xl">
                     </div>
 
                     <div class="space-y-2 mb-8">
@@ -138,20 +139,21 @@
                         <p id="songArtist" class="text-purple-400 font-bold tracking-[0.5em] text-[10px] uppercase">Neural Signal Processor</p>
                     </div>
 
-                    <!-- MOBILE DSP TRIGGER (Icon Only on Mobile) -->
-                    <button onclick="toggleDSP()" class="md:hidden glass p-3 rounded-full border-cyan-500/30 text-cyan-400 mb-4">
-                        <i class="fas fa-sliders-h"></i> Adjust DSP
+                    <button onclick="toggleDSP()" class="md:hidden glass p-3 rounded-full border-cyan-500/30 text-cyan-400 mb-4 font-orbitron text-[10px]">
+                        <i class="fas fa-sliders-h mr-2"></i> ADJUST DSP
                     </button>
                 </div>
             </section>
 
-            <!-- RIGHT: DSP CONTROLS (Hidden on small mobile, toggleable) -->
+            <!-- RIGHT: DSP CONTROLS -->
             <aside id="dspPanel" class="w-full md:w-72 glass md:border-l border-white/5 p-6 flex flex-col z-20 mobile-hide md:block">
-                <h3 class="font-orbitron text-[10px] text-cyan-400 mb-6 uppercase tracking-widest flex items-center gap-2">
-                    <i class="fas fa-wave-square"></i> Audio Signal Processor
-                </h3>
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="font-orbitron text-[10px] text-cyan-400 uppercase tracking-widest flex items-center gap-2">
+                        <i class="fas fa-wave-square"></i> Signal Processor
+                    </h3>
+                    <button onclick="toggleDSP()" class="md:hidden text-white"><i class="fas fa-times"></i></button>
+                </div>
                 
-                <!-- EQ BANDS -->
                 <div class="flex justify-between items-end h-40 bg-black/40 p-4 rounded-2xl border border-white/5 mb-6">
                     <div class="flex flex-col items-center gap-2">
                         <input type="range" class="eq-slider" id="eq-60" min="-12" max="12" value="0">
@@ -171,7 +173,7 @@
                     </div>
                     <div class="flex flex-col items-center gap-2">
                         <input type="range" class="eq-slider" id="eq-16k" min="-12" max="12" value="0">
-                        <span class="text-[7px] font-bold text-slate-500">16Hz</span>
+                        <span class="text-[7px] font-bold text-slate-500">16kHz</span>
                     </div>
                 </div>
 
@@ -195,21 +197,19 @@
         </div>
 
         <!-- PLAYER FOOTER -->
-        <footer class="glass border-t border-white/10 p-4 md:p-6 z-30">
-            <div class="max-w-7xl mx-auto flex items-center gap-4 md:gap-10">
-                
+        <footer class="glass border-t border-white/10 p-4 md:p-6 z-30 sticky bottom-0">
+            <div class="max-w-7xl mx-auto flex items-center gap-4">
                 <div class="w-1/4 hidden lg:flex items-center">
                     <img id="miniCover" src="https://raw.githubusercontent.com/a7x-Fanbase-blitar/a7x-countdown-live-JIS/main/a7xblitar.png" class="w-10 h-10 rounded border border-white/10 mr-3">
                     <div class="truncate">
-                        <p id="miniTitle" class="text-xs font-bold text-white truncate font-orbitron">IDLE_PROCESS</p>
-                        <p class="text-[8px] text-cyan-500 font-bold tracking-widest uppercase">Streaming Node</p>
+                        <p id="miniTitle" class="text-xs font-bold text-white truncate font-orbitron uppercase">IDLE</p>
                     </div>
                 </div>
 
                 <div class="flex-1 flex flex-col items-center">
-                    <div class="flex items-center gap-6 md:gap-10 mb-2">
+                    <div class="flex items-center gap-8 mb-2">
                         <button onclick="prev()" class="text-slate-500 hover:text-cyan-400 transition"><i class="fas fa-backward-step"></i></button>
-                        <button onclick="togglePlay()" class="w-12 h-12 rounded-full bg-cyan-500 flex items-center justify-center text-black shadow-[0_0_20px_cyan] hover:scale-110 active:scale-95 transition">
+                        <button onclick="togglePlay()" class="w-12 h-12 rounded-full bg-cyan-500 flex items-center justify-center text-black shadow-[0_0_20px_cyan] transition hover:scale-110">
                             <i id="playIcon" class="fas fa-play ml-1"></i>
                         </button>
                         <button onclick="next()" class="text-slate-500 hover:text-cyan-400 transition"><i class="fas fa-forward-step"></i></button>
@@ -255,7 +255,7 @@
                 }));
                 renderPlaylist();
                 if(allSongs.length > 0) loadSong(0, false);
-            } catch (e) { console.error("Neural Node Connection Error"); }
+            } catch (e) { console.error("Connection Error"); }
         }
 
         function initAudioCore() {
@@ -281,7 +281,7 @@
             filters.push(bassNode); 
             bassNode.connect(analyser);
             analyser.connect(audioCtx.destination);
-            analyser.fftSize = 512;
+            analyser.fftSize = 256;
             dataArray = new Uint8Array(analyser.frequencyBinCount);
             drawVisualizer();
         }
@@ -291,12 +291,12 @@
             analyser.getByteFrequencyData(dataArray);
             vCtx.clearRect(0, 0, visualizer.width, visualizer.height);
             
-            const barWidth = (visualizer.width / dataArray.length) * 1.5;
+            const barWidth = (visualizer.width / dataArray.length) * 2.5;
             let x = 0;
             for(let i = 0; i < dataArray.length; i++) {
-                const barHeight = (dataArray[i] / 255) * visualizer.height * 0.8;
-                const hue = (i / dataArray.length) * 360;
-                vCtx.fillStyle = `hsla(${hue}, 100%, 50%, 0.15)`;
+                const barHeight = (dataArray[i] / 255) * visualizer.height * 0.4;
+                const hue = (i / dataArray.length) * 360; // RGB RAINBOW EFFECT
+                vCtx.fillStyle = `hsla(${hue}, 100%, 50%, 0.4)`;
                 vCtx.fillRect(x, visualizer.height - barHeight, barWidth, barHeight);
                 x += barWidth + 1;
             }
@@ -306,7 +306,7 @@
             const container = document.getElementById('playlistContainer');
             const list = currentTab === 'all' ? allSongs : allSongs.filter(s => favorites.includes(s.id));
             container.innerHTML = list.map((s, i) => `
-                <div onclick="loadNode('${s.url}')" class="song-item group flex items-center p-3 rounded-xl cursor-pointer ${audio.src === s.url ? 'active' : 'hover:bg-white/5'}">
+                <div onclick="loadNode('${s.url}')" class="song-item flex items-center p-3 rounded-xl cursor-pointer ${audio.src === s.url ? 'active' : 'hover:bg-white/5'}">
                     <div class="w-7 h-7 rounded bg-black/40 flex items-center justify-center mr-3 border border-white/5">
                         <i class="fas ${audio.src === s.url ? 'fa-volume-up text-cyan-400' : 'fa-music text-slate-600'} text-[9px]"></i>
                     </div>
@@ -335,11 +335,12 @@
             initAudioCore();
             if(audio.paused || force) {
                 audio.play(); playIcon.className = "fas fa-pause";
-                disk.style.animationPlayState = "running";
+                disk.classList.add('animate-spin');
+                disk.style.animationDuration = "10s";
                 document.getElementById('glowCircle').style.opacity = "0.4";
             } else {
                 audio.pause(); playIcon.className = "fas fa-play ml-1";
-                disk.style.animationPlayState = "paused";
+                disk.classList.remove('animate-spin');
                 document.getElementById('glowCircle').style.opacity = "0.1";
             }
         }
